@@ -1,0 +1,26 @@
+# Copyright 2026, The AROS Development Team. All rights reserved.
+
+include $(SRCDIR)/config/aros-contrib.cfg
+
+EXEDIR := $(AROS_TESTS)/hdhomerun
+
+#MM- ports-libs-hdhomerun-tests : ports-libs-hdhomerun-test-basic \
+#MM     ports-libs-hdhomerun-test-comprehensive ports-libs-hdhomerun-test-scan
+
+#MM ports-libs-hdhomerun-test-basic : ports-libs-hdhomerun
+#MM ports-libs-hdhomerun-test-comprehensive : ports-libs-hdhomerun
+#MM ports-libs-hdhomerun-test-scan : ports-libs-hdhomerun
+
+%build_prog mmake=ports-libs-hdhomerun-test-basic \
+    progname=test_hdhomerun targetdir=$(EXEDIR) \
+    files=test_hdhomerun uselibs="hdhomerun"
+
+%build_prog mmake=ports-libs-hdhomerun-test-comprehensive \
+    progname=test_comprehensive targetdir=$(EXEDIR) \
+    files=test_comprehensive uselibs="hdhomerun"
+
+%build_prog mmake=ports-libs-hdhomerun-test-scan \
+    progname=scan_channels targetdir=$(EXEDIR) \
+    files=scan_channels uselibs="hdhomerun"
+
+%common

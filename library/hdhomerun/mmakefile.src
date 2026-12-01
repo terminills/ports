@@ -1,0 +1,53 @@
+# Copyright 2026, The AROS Development Team. All rights reserved.
+
+include $(SRCDIR)/config/aros-contrib.cfg
+
+REPOSITORIES := https://download.silicondust.com/hdhomerun
+ARCHBASE := libhdhomerun_20250506
+PATCHSPEC := $(ARCHBASE)-aros.diff:libhdhomerun:-p1
+HDHRSRCDIR := $(PORTSDIR)/hdhomerun/libhdhomerun
+
+USER_INCLUDES := -I$(SRCDIR)/$(CURDIR) -I$(HDHRSRCDIR)
+USER_CFLAGS := -DAROS_BUILD
+
+#MM- ports-libs : ports-libs-hdhomerun
+
+#MM ports-libs-hdhomerun : ports-libs-hdhomerun-fetch
+#MM ports-libs-hdhomerun-includes : ports-libs-hdhomerun-public-includes
+
+%fetch mmake=ports-libs-hdhomerun-fetch archive=$(ARCHBASE) destination=$(PORTSDIR)/hdhomerun \
+       location=$(PORTSSOURCEDIR) archive_origins=$(REPOSITORIES) suffixes="tgz" \
+       patches_specs=$(PATCHSPEC)
+
+%create_patch mmake=ports-libs-hdhomerun-create-patch \
+       archive=$(ARCHBASE) srcdir=libhdhomerun destination=$(PORTSDIR)/hdhomerun suffixes="tgz"
+
+#MM ports-libs-hdhomerun-public-includes
+%copy_includes mmake=ports-libs-hdhomerun-public-includes \
+    path=libraries dir=include/libraries includes=hdhomerun.h
+
+FILES := \
+    hdhomerun_init \
+    hddiscover \
+    hddevice \
+    hdchannelscan \
+    hdinitnetwork \
+    hdhomerun_sock_aros \
+    hdhomerun_sock_compat \
+    hdhomerun_sock_aros_iflist \
+    hdhomerun_os_aros \
+    $(HDHRSRCDIR)/hdhomerun_pkt \
+    $(HDHRSRCDIR)/hdhomerun_debug \
+    $(HDHRSRCDIR)/hdhomerun_control \
+    $(HDHRSRCDIR)/hdhomerun_device \
+    $(HDHRSRCDIR)/hdhomerun_discover \
+    $(HDHRSRCDIR)/hdhomerun_channels \
+    $(HDHRSRCDIR)/hdhomerun_channelscan \
+    $(HDHRSRCDIR)/hdhomerun_video
+
+%build_module mmake=ports-libs-hdhomerun \
+    modname=hdhomerun modtype=library \
+    files="$(FILES)" \
+    uselibs="arossupport"
+
+%common

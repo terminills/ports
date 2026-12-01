@@ -1,0 +1,82 @@
+diff -ruN libhdhomerun/hdhomerun_discover.c libhdhomerun.aros/hdhomerun_discover.c
+--- libhdhomerun/hdhomerun_discover.c
++++ libhdhomerun.aros/hdhomerun_discover.c
+@@ -699,7 +699,7 @@
+ 			continue;
+ 		}
+ 
+-#if defined(IP_ONESBCAST)
++#if defined(IP_ONESBCAST) || defined(__AROS__)
+ 		struct sockaddr_in *local_ip_in = (struct sockaddr_in *)&dss->local_ip;
+ 		uint32_t local_ip_val = ntohl(local_ip_in->sin_addr.s_addr);
+ 
+diff -ruN libhdhomerun/hdhomerun.h libhdhomerun.aros/hdhomerun.h
+--- libhdhomerun/hdhomerun.h
++++ libhdhomerun.aros/hdhomerun.h
+@@ -1,32 +1,44 @@
+ /*
+- * hdhomerun.h
+- *
+- * Copyright © 2006-2010 Silicondust USA Inc. <www.silicondust.com>.
+- *
+- * This library is free software; you can redistribute it and/or
+- * modify it under the terms of the GNU Lesser General Public
+- * License as published by the Free Software Foundation; either
+- * version 2.1 of the License, or (at your option) any later version.
+- *
+- * This library is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+- * Lesser General Public License for more details.
+- *
+- * You should have received a copy of the GNU Lesser General Public
+- * License along with this library; if not, write to the Free Software
+- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
++ * hdhomerun.h - AROS version
++ * 
++ * Master header that includes all HDHomeRun components
++ * Uses AROS-specific OS and socket layers
+  */
+ 
+-#include "hdhomerun_os.h"
++#ifndef _HDHOMERUN_H
++#define _HDHOMERUN_H
++
++/* Standard integer types first */
++#include <stdint.h>
++
++/* Use our AROS OS/socket abstraction layers */
++#include "hdhomerun_os_aros.h"
++
++/* Sock layer - define struct and basic functions */
++struct hdhomerun_sock_t;
++
++extern struct hdhomerun_sock_t *hdhomerun_sock_create_tcp(void);
++extern struct hdhomerun_sock_t *hdhomerun_sock_create_udp(void);
++extern void hdhomerun_sock_destroy(struct hdhomerun_sock_t *sock);
++extern bool hdhomerun_sock_connect(struct hdhomerun_sock_t *sock, uint32_t remote_addr, uint16_t remote_port, uint64_t timeout);
++extern bool hdhomerun_sock_send(struct hdhomerun_sock_t *sock, const void *data, size_t length, uint64_t timeout);
++extern bool hdhomerun_sock_recv(struct hdhomerun_sock_t *sock, void *data, size_t *length, uint64_t timeout);
++extern uint32_t hdhomerun_sock_getaddrinfo_addr(struct hdhomerun_sock_t *sock, const char *name);
++
++/* Include sock header for full API */
++#include "hdhomerun_sock.h"
++
++/* Include types first */
+ #include "hdhomerun_types.h"
++
++/* Core protocol components */
+ #include "hdhomerun_pkt.h"
+-#include "hdhomerun_sock.h"
+ #include "hdhomerun_debug.h"
+-#include "hdhomerun_discover.h"
+ #include "hdhomerun_control.h"
+-#include "hdhomerun_video.h"
++#include "hdhomerun_discover.h"
+ #include "hdhomerun_channels.h"
+ #include "hdhomerun_channelscan.h"
++#include "hdhomerun_video.h"
+ #include "hdhomerun_device.h"
+-#include "hdhomerun_device_selector.h"
++
++#endif /* _HDHOMERUN_H */
